@@ -65,7 +65,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDY0MzgxM0FDNzA1RDE0MwpSV1JEMFFYSE9vRkRCczcrUnpIWFVCQWRrOGcrZHpaaENVdHB2NnAvUjZRMkRMR3B4QkF4am1mTQo=",
       "endpoints": [
         "https://github.com/sangnguyen09/DownAll4K/releases/latest/download/latest.json"
       ],
