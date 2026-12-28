@@ -1,23 +1,29 @@
 import { useState, type ComponentType } from "react";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { Captions, Clapperboard, ExternalLink, Globe2, Languages, Mic2, ShoppingBag, type LucideProps } from "lucide-react";
+import { AudioLines, Captions, Clapperboard, ExternalLink, Globe2, Languages, MessageCircle, Mic2, Music, type LucideProps } from "lucide-react";
 import { publicErrorMessage } from "../lib/publicErrors";
 
-type Product = {
-  name: string;
+type Service = {
+  nameVi: string;
+  nameEn: string;
   summaryVi: string;
   summaryEn: string;
-  url: string;
   icon: ComponentType<LucideProps>;
   accent: string;
+  comingSoon?: boolean;
 };
 
-const products: Product[] = [
-  { name: "NTS Autosub", summaryVi: "Tạo phụ đề tự động, dịch, lồng tiếng và xử lý video cho nhà sáng tạo nội dung.", summaryEn: "Automatic subtitles, translation, dubbing, and video processing for content creators.", url: "https://ntstool.com/", icon: Captions, accent: "green" },
-  { name: "NTS Video Creator", summaryVi: "Tạo và biên tập video hàng loạt với các công cụ hỗ trợ quy trình sản xuất nội dung.", summaryEn: "Create and edit videos in batches with tools for streamlined content production.", url: "https://ntstool.com/nts-tool-videocreator/", icon: Clapperboard, accent: "blue" },
-  { name: "NTS Text To Speech", summaryVi: "Chuyển văn bản thành giọng nói, quản lý nội dung và xuất audio phục vụ video.", summaryEn: "Convert text to speech, manage scripts, and export audio for video production.", url: "https://ntstool.com/nts-text-to-speech/", icon: Mic2, accent: "purple" },
-  { name: "NTS Translator", summaryVi: "Dịch văn bản và nội dung đa ngôn ngữ phục vụ công việc sáng tạo và biên tập.", summaryEn: "Translate multilingual text and content for creative and editing workflows.", url: "https://ntstool.com/nts-translator/", icon: Languages, accent: "orange" },
-  { name: "NTS GenAI", summaryVi: "Nền tảng website hỗ trợ nhiều công cụ GenAI phục vụ sáng tạo nội dung, hình ảnh, âm thanh và video.", summaryEn: "A web platform offering multiple GenAI tools for content, image, audio, and video creation.", url: "https://ntsgenai.com/", icon: Globe2, accent: "cyan" },
+const websiteUrl = "https://ntsgenai.com/";
+const contactUrl = "https://zalo.me/0985026855";
+
+// Texts follow the service list on https://ntsgenai.com
+const services: Service[] = [
+  { nameVi: "Chuyển văn bản thành giọng nói", nameEn: "Text to Speech", summaryVi: "Hàng trăm giọng AI tự nhiên đa ngôn ngữ, canh thời gian phụ đề chuẩn xác, tính phí minh bạch theo ký tự.", summaryEn: "Hundreds of natural AI voices across many languages, precise subtitle timing, and transparent per-character pricing.", icon: AudioLines, accent: "green" },
+  { nameVi: "Nhân bản giọng nói", nameEn: "Voice Cloning", summaryVi: "Tạo giọng đọc riêng của bạn chỉ từ một mẫu âm thanh ngắn.", summaryEn: "Create your own custom voice from just a short audio sample.", icon: Mic2, accent: "purple" },
+  { nameVi: "Giọng nói thành văn bản", nameEn: "Speech to Text", summaryVi: "Bóc băng và tạo phụ đề tự động từ audio/video với độ chính xác cao.", summaryEn: "Transcribe and auto-generate subtitles from audio/video with high accuracy.", icon: Captions, accent: "blue" },
+  { nameVi: "Dịch văn bản & phụ đề", nameEn: "Text & Subtitle Translation", summaryVi: "Dịch văn bản và file phụ đề (SRT/VTT/ASS) sang nhiều ngôn ngữ, giữ định dạng.", summaryEn: "Translate text and subtitle files (SRT/VTT/ASS) into many languages, keeping format.", icon: Languages, accent: "orange" },
+  { nameVi: "Lồng tiếng video", nameEn: "Video Dubbing", summaryVi: "Lồng tiếng video sang nhiều ngôn ngữ, giữ cảm xúc và khớp khẩu hình.", summaryEn: "Dub videos into many languages while preserving emotion and lip-sync.", icon: Clapperboard, accent: "cyan", comingSoon: true },
+  { nameVi: "Tạo nhạc & âm thanh AI", nameEn: "AI Music & Audio", summaryVi: "Sinh nhạc nền và hiệu ứng âm thanh độc quyền bằng AI cho dự án của bạn.", summaryEn: "Generate royalty-free background music and sound effects with AI.", icon: Music, accent: "purple", comingSoon: true },
 ];
 
 export function ProductsView({ language }: { language: string }) {
@@ -35,17 +41,17 @@ export function ProductsView({ language }: { language: string }) {
 
   return <section className="products-page">
     <div className="page-hero products-hero">
-      <div><span className="eyebrow">NTS ECOSYSTEM</span><h2>{isVietnamese ? "Sản phẩm NTS Tool" : "NTS Tool products"}</h2><p>{isVietnamese ? "Khám phá các công cụ hỗ trợ sản xuất, dịch thuật và phát triển nội dung đang được cung cấp trên website NTS Tool." : "Explore tools for production, translation, and content creation available from the NTS Tool website."}</p></div>
-      <button className="primary" onClick={() => visit("https://ntstool.com/")}><ShoppingBag />{isVietnamese ? "Mở cửa hàng" : "Open store"}<ExternalLink /></button>
+      <div><span className="eyebrow">NTS GEN AI</span><h2>{isVietnamese ? "Một nền tảng, mọi công cụ Gen AI" : "One platform, every Gen AI tool"}</h2><p>{isVietnamese ? "Biến văn bản thành giọng nói tự nhiên chỉ trong vài giây. Tạo lồng tiếng chuyên nghiệp cho video, podcast và mọi nội dung, có credit miễn phí mỗi ngày." : "Turn text into natural-sounding voices in seconds. Create professional voiceovers for videos, podcasts and any content, with free credits every day."}</p></div>
+      <button className="primary" onClick={() => visit(websiteUrl)}><Globe2 />{isVietnamese ? "Mở ntsgenai.com" : "Open ntsgenai.com"}<ExternalLink /></button>
     </div>
     {error && <div className="error-box">{error}</div>}
     <div className="product-grid">
-      {products.map((product) => <article className="product-card" key={product.name}>
-        <div className={`product-icon ${product.accent}`}><product.icon /></div>
-        <div className="product-body"><span className="product-label">NTS SOFTWARE</span><h3>{product.name}</h3><p>{isVietnamese ? product.summaryVi : product.summaryEn}</p></div>
-        <div className="product-footer"><button className="ghost" onClick={() => visit(product.url)}>{isVietnamese ? "Xem sản phẩm" : "View product"}<ExternalLink /></button></div>
+      {services.map((service) => <article className="product-card" key={service.nameEn}>
+        <div className={`product-icon ${service.accent}`}><service.icon /></div>
+        <div className="product-body"><span className="product-label">{service.comingSoon ? (isVietnamese ? "SẮP RA MẮT" : "COMING SOON") : "NTS GEN AI"}</span><h3>{isVietnamese ? service.nameVi : service.nameEn}</h3><p>{isVietnamese ? service.summaryVi : service.summaryEn}</p></div>
+        <div className="product-footer"><button className="ghost" onClick={() => visit(contactUrl)}><MessageCircle />{isVietnamese ? "Liên hệ" : "Contact"}</button></div>
       </article>)}
     </div>
-    <div className="product-note"><ShoppingBag /><div><strong>{isVietnamese ? "Xem thông tin chi tiết trên website" : "View details on the website"}</strong><span>{isVietnamese ? "Nhấn Xem sản phẩm để truy cập trang giới thiệu chính thức của từng công cụ." : "Select View product to open the official page for each tool."}</span></div></div>
+    <div className="product-note"><MessageCircle /><div><strong>{isVietnamese ? "Tư vấn qua Zalo: 0985 026 855" : "Zalo support: 0985 026 855"}</strong><span>{isVietnamese ? "Nhấn Liên hệ để nhắn tin trực tiếp với đội ngũ NTS Gen AI." : "Select Contact to message the NTS Gen AI team directly."}</span></div></div>
   </section>;
 }

@@ -2,7 +2,7 @@
 name="downall4k"
 version="0.1.0"
 description="Cross-platform media downloader powered by yt-dlp"
-authors= ["NTS Tool <https://ntstool.com>"]
+authors= ["NTS Gen AI <https://ntsgenai.com>"]
 license="AGPL-3.0-only"
 repository="https://github.com/sangnguyen09/DownAll4K"
 edition="2021"

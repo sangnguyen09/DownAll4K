@@ -10,7 +10,6 @@
     {
       "identifier": "opener:allow-open-url",
       "allow": [
-        { "url": "https://ntstool.com/**" },
         { "url": "https://ntsgenai.com" },
         { "url": "https://ntsgenai.com/**" },
         { "url": "https://github.com/sangnguyen09/DownAll4K" },

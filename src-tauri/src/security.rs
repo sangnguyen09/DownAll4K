@@ -14,7 +14,7 @@ use tokio::sync::{Mutex, OwnedMutexGuard};
 
 const COOKIE_MAGIC: &[u8] = b"DA4KCOOKIE1";
 const NONCE_LENGTH: usize = 12;
-const KEYRING_SERVICE: &str = "com.ntstool.downall4k";
+const KEYRING_SERVICE: &str = "com.ntsgenai.downall4k";
 const KEYRING_COOKIE_KEY: &str = "browser_cookie_encryption_key_v1";
 static COOKIE_LOCKS: Lazy<StdMutex<HashMap<PathBuf, Weak<Mutex<()>>>>> =
     Lazy::new(|| StdMutex::new(HashMap::new()));

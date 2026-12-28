@@ -2,7 +2,7 @@
 
 # DownAll4K
 
-Trình tải video cho Windows và macOS, miễn phí và mã nguồn mở, do [NTS Tool](https://ntstool.com) phát triển.
+Trình tải video cho Windows và macOS, miễn phí và mã nguồn mở, do [NTS Gen AI](https://ntsgenai.com) phát triển.
 *[English below](#english)*
 
 - Tải từ YouTube, TikTok, Douyin, Bilibili, Facebook, Instagram, X, Pinterest và [nhiều trang khác](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md).
@@ -59,14 +59,14 @@ Kiểm tra: `npm test`, `npm run build` và `cargo test --manifest-path src-taur
 
 ## Giấy phép
 
-[AGPL-3.0](LICENSE) kèm [điều khoản bổ sung](NOTICE.md): bản sửa đổi phải giữ dòng ghi công NTS Tool, phải ghi rõ
-là bản đã sửa, phải công khai mã nguồn, và không được dùng tên hay logo DownAll4K, NTS Tool.
+[AGPL-3.0](LICENSE) kèm [điều khoản bổ sung](NOTICE.md): bản sửa đổi phải giữ dòng ghi công NTS Gen AI, phải ghi rõ
+là bản đã sửa, phải công khai mã nguồn, và không được dùng tên hay logo DownAll4K, NTS Gen AI.
 
 Chỉ tải nội dung bạn sở hữu hoặc được phép tải. Ứng dụng không hỗ trợ vượt DRM.
 
 ## English
 
-DownAll4K is a free, open-source video downloader for Windows and macOS by [NTS Tool](https://ntstool.com), powered by
+DownAll4K is a free, open-source video downloader for Windows and macOS by [NTS Gen AI](https://ntsgenai.com), powered by
 yt-dlp and FFmpeg. Get the installer from [Releases](https://github.com/sangnguyen09/DownAll4K/releases/latest). The
 installers are not code-signed yet, so Windows and macOS warn on first launch.
 
@@ -75,5 +75,5 @@ close the browser completely. Sign-ins are encrypted and stay on your computer.
 
 To build it, install Node.js 22+ and Rust, then run `npm ci`, `npm run tools` and `npm run tauri build`.
 
-Licensed under [AGPL-3.0](LICENSE) with [additional terms](NOTICE.md): modified versions must keep the NTS Tool credit,
+Licensed under [AGPL-3.0](LICENSE) with [additional terms](NOTICE.md): modified versions must keep the NTS Gen AI credit,
 be marked as modified, publish their source, and use their own name and logo.
