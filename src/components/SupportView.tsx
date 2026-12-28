@@ -20,7 +20,7 @@ const channels: SupportChannel[] = [
   { title: "Facebook Fanpage", value: "NTS Gen AI", descriptionVi: "Theo dõi thông báo, cập nhật sản phẩm và gửi tin nhắn hỗ trợ.", descriptionEn: "Follow product announcements and send support messages.", url: "https://www.facebook.com/ntstool", icon: Facebook, accent: "facebook" },
   { title: "YouTube", value: "NTS Gen AI", descriptionVi: "Xem video hướng dẫn sử dụng và các nội dung cập nhật.", descriptionEn: "Watch usage tutorials and product update videos.", url: "https://www.youtube.com/channel/UCduIMFQGBWb2wm41XcKlTvw", icon: Youtube, accent: "youtube" },
   { title: "Facebook Group", value: "Cộng đồng NTS Gen AI", descriptionVi: "Trao đổi kinh nghiệm và nhận hỗ trợ từ cộng đồng người dùng.", descriptionEn: "Share experience and receive help from the user community.", url: "https://www.facebook.com/groups/6308934275831978", icon: Users, accent: "group" },
-  { title: "Zalo Group", value: "Nhóm hỗ trợ NTS", descriptionVi: "Tham gia nhóm Zalo hỗ trợ và trao đổi nhanh.", descriptionEn: "Join the Zalo group for fast support and discussion.", url: "https://zalo.me/g/jnhrmh701", icon: MessageCircle, accent: "zalo" },
+  { title: "Zalo Group", value: "Nhóm hỗ trợ NTS", descriptionVi: "Tham gia nhóm Zalo hỗ trợ và trao đổi nhanh.", descriptionEn: "Join the Zalo group for fast support and discussion.", url: "https://zalo.me/g/z4r3l7nmivzo2fobuggk", icon: MessageCircle, accent: "zalo" },
   { title: "Website", value: "ntsgenai.com", descriptionVi: "Xem dịch vụ, bảng giá và tài liệu hướng dẫn.", descriptionEn: "Browse services, pricing, and guides.", url: "https://ntsgenai.com", icon: Globe2, accent: "website" },
 ];
 
