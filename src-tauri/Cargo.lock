@@ -947,12 +947,13 @@ dependencies = [
 
 [[package]]
 name = "downall4k"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "aes-gcm",
  "anyhow",
  "base64 0.22.1",
  "chrono",
+ "dunce",
  "keyring",
  "md5",
  "once_cell",

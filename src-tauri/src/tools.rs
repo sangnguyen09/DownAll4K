@@ -46,6 +46,16 @@ fn find_tool(app: &AppHandle, name: &str) -> Result<PathBuf> {
         .ok_or_else(|| anyhow!("Missing {name}. Add it to PATH or src-tauri/resources/bin"))
 }
 
+/// Tauri resolves its folder to the `\\?\C:\...` form on Windows, and Node.js cannot open a script
+/// from such a path. Every bundled file is therefore located through this function.
+pub(crate) fn resource_dir(app: &AppHandle) -> tauri::Result<PathBuf> {
+    app.path().resource_dir().map(|path| plain_path(&path))
+}
+
+fn plain_path(path: &Path) -> PathBuf {
+    dunce::simplified(path).to_path_buf()
+}
+
 pub(crate) fn find_optional_tool(app: &AppHandle, name: &str) -> Option<PathBuf> {
     #[cfg(debug_assertions)]
     for candidate in names(name) {
@@ -56,7 +66,7 @@ pub(crate) fn find_optional_tool(app: &AppHandle, name: &str) -> Option<PathBuf>
             return Some(path);
         }
     }
-    if let Ok(resource) = app.path().resource_dir() {
+    if let Ok(resource) = resource_dir(app) {
         for candidate in names(name) {
             let path = resource.join("resources").join("bin").join(&candidate);
             if path.is_file() {
@@ -566,6 +576,33 @@ pub async fn versions(paths: Option<&ToolPaths>) -> ToolVersions {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// An installed app starts the helper from a resolved path, with the Node.js it ships.
+    #[test]
+    fn bundled_node_runs_the_helper_from_a_resolved_path() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let node = names("node")
+            .into_iter()
+            .map(|name| root.join("resources/bin").join(name))
+            .find(|path| path.is_file())
+            .expect("run `npm run tools` first");
+        let script = root
+            .join("../helper/capture-media.mjs")
+            .canonicalize()
+            .unwrap();
+        let output = std::process::Command::new(node)
+            .arg(plain_path(&script))
+            .arg("--self-test")
+            .output()
+            .unwrap();
+        assert_eq!(
+            String::from_utf8_lossy(&output.stdout).trim(),
+            "DA4K_SELF_TEST:OK",
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+
     fn options(quality: &str, audio_only: bool) -> DownloadOptions {
         DownloadOptions {
             output_dir: ".".into(),

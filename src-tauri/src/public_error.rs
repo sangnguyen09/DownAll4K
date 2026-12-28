@@ -7,6 +7,7 @@ pub const MEDIA_CAPTURE_FAILED: &str = "APP_MEDIA_CAPTURE_FAILED";
 pub const JOB_FAILED: &str = "APP_JOB_FAILED";
 pub const BROWSER_NOT_FOUND: &str = "APP_BROWSER_NOT_FOUND";
 pub const BROWSER_OPEN: &str = "APP_BROWSER_OPEN";
+pub const BROWSER_FAILED: &str = "APP_BROWSER_FAILED";
 pub const SITE_REFUSED: &str = "APP_SITE_REFUSED";
 
 static URL_PATTERN: Lazy<Regex> =
@@ -58,6 +59,7 @@ pub fn public_code(value: &str, fallback: &str) -> String {
     for code in [
         BROWSER_NOT_FOUND,
         BROWSER_OPEN,
+        BROWSER_FAILED,
         SITE_REFUSED,
         BROWSER_RELOGIN_REQUIRED,
         MEDIA_ANALYSIS_FAILED,
@@ -72,6 +74,16 @@ pub fn public_code(value: &str, fallback: &str) -> String {
         BROWSER_RELOGIN_REQUIRED.to_string()
     } else {
         fallback.to_string()
+    }
+}
+
+/// Explains why the sign-in window did not open. Only the helper's own code means that no browser
+/// is installed; any other failure must not send the user off to install one.
+pub fn browser_start_code(diagnostic: &str) -> &'static str {
+    if diagnostic.contains(BROWSER_NOT_FOUND) {
+        BROWSER_NOT_FOUND
+    } else {
+        BROWSER_FAILED
     }
 }
 
@@ -129,6 +141,21 @@ mod tests {
         assert!(!value.contains("example.com"));
         assert!(!value.contains("BearerSecret"));
         assert!(value.contains("[redacted]") || value.contains("[path]"));
+    }
+
+    #[test]
+    fn reports_a_missing_browser_only_when_none_was_found() {
+        assert_eq!(
+            browser_start_code("APP_BROWSER_NOT_FOUND\n"),
+            BROWSER_NOT_FOUND
+        );
+        for other in [
+            "",
+            "Error: EISDIR: lstat 'C:'",
+            "cookies.mjs: cannot read cookie file",
+        ] {
+            assert_eq!(browser_start_code(other), BROWSER_FAILED);
+        }
     }
 
     #[test]

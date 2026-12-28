@@ -11,9 +11,10 @@ export function BrowserProfilesView({ t, language }: Props) {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
 
   async function load() {
-    try { setProfiles(await api.browserProfiles()); } catch (reason) { setMessage(publicErrorMessage(reason, language, "browser")); }
+    try { setProfiles(await api.browserProfiles()); } catch (reason) { setError(publicErrorMessage(reason, language, "browser")); }
   }
 
   useEffect(() => {
@@ -24,26 +25,26 @@ export function BrowserProfilesView({ t, language }: Props) {
 
   async function create() {
     if (!name.trim()) return;
-    setBusy(true); setMessage("");
+    setBusy(true); setMessage(""); setError("");
     try {
       await api.createBrowserProfile(name.trim());
       setName("");
       await load();
-    } catch (reason) { setMessage(publicErrorMessage(reason, language, "browser")); } finally { setBusy(false); }
+    } catch (reason) { setError(publicErrorMessage(reason, language, "browser")); } finally { setBusy(false); }
   }
 
   async function openProfile(profile: BrowserProfile) {
-    setMessage("");
+    setMessage(""); setError("");
     try {
       await api.openBrowserProfile(profile.id);
       setMessage(`${t.browserProfileOpened}: ${profile.name}`);
-    } catch (reason) { setMessage(publicErrorMessage(reason, language, "browser")); }
+    } catch (reason) { setError(publicErrorMessage(reason, language, "browser")); }
   }
 
   async function remove(profile: BrowserProfile) {
     if (profile.id === "default" || !window.confirm(t.deleteBrowserProfileConfirm)) return;
-    setBusy(true); setMessage("");
-    try { await api.deleteBrowserProfile(profile.id); await load(); } catch (reason) { setMessage(publicErrorMessage(reason, language, "browser")); } finally { setBusy(false); }
+    setBusy(true); setMessage(""); setError("");
+    try { await api.deleteBrowserProfile(profile.id); await load(); } catch (reason) { setError(publicErrorMessage(reason, language, "browser")); } finally { setBusy(false); }
   }
 
   return <div className="browser-profiles-page">
@@ -51,6 +52,7 @@ export function BrowserProfilesView({ t, language }: Props) {
       <div className="section-title"><div><span className="eyebrow">BROWSER PROFILES</span><h2>{t.browserProfiles}</h2><p>{t.browserProfilesHint}</p></div><Globe2 /></div>
       <div className="browser-profile-create"><input value={name} maxLength={64} onChange={(event) => setName(event.target.value)} placeholder={t.browserProfileName} onKeyDown={(event) => { if (event.key === "Enter") create(); }} /><button className="primary" onClick={create} disabled={busy || !name.trim()}>{busy ? <LoaderCircle className="spin" /> : <Plus />}{t.createBrowserProfile}</button></div>
       {message && <div className="profile-message">{message}</div>}
+      {error && <div className="error-box">{error}</div>}
       <div className="browser-profile-list">{profiles.map((profile) => <article className="browser-profile-row" key={profile.id}>
         <div className="browser-profile-icon"><Globe2 /></div>
         <div className="browser-profile-info"><strong>{profile.name}</strong><span>{profile.id}</span><small className={profile.hasCookies ? "has-cookies" : ""}><Cookie />{profile.hasCookies ? t.cookiesReady : t.cookiesMissing}</small></div>

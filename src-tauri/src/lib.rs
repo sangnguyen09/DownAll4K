@@ -329,6 +329,7 @@ async fn open_browser_profile(profile_id: String, app: tauri::AppHandle) -> Comm
         .arg("--cookie-store")
         .arg(cookie_lease.plaintext_path())
         .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
         .spawn()
         .map_err(error)?;
     // The helper prints one line once the browser window is open, or exits when it cannot open one.
@@ -340,18 +341,25 @@ async fn open_browser_profile(profile_id: String, app: tauri::AppHandle) -> Comm
             .map_err(error)?;
     }
     if opened.trim() != "DA4K_BROWSER_OPEN" {
-        let _ = child.wait().await;
-        return Err(public_error::BROWSER_NOT_FOUND.into());
+        let output = child.wait_with_output().await.map_err(error)?;
+        let diagnostic = String::from_utf8_lossy(&output.stderr);
+        eprintln!(
+            "[Browser profile] {}",
+            public_error::redact_diagnostic(&diagnostic)
+        );
+        return Err(public_error::browser_start_code(&diagnostic).into());
     }
     tauri::async_runtime::spawn(async move {
         let _open_profile = open_profile;
         let _cookie_lease = cookie_lease;
-        if let Err(error) = child.wait().await {
-            eprintln!(
-                "[Browser profile] browser process failed: {}",
-                public_error::redact_diagnostic(&error.to_string())
-            );
-        }
+        let diagnostic = match child.wait_with_output().await {
+            Ok(output) => String::from_utf8_lossy(&output.stderr).into_owned(),
+            Err(error) => format!("browser process failed: {error}"),
+        };
+        eprintln!(
+            "[Browser profile] {}",
+            public_error::redact_diagnostic(&diagnostic)
+        );
     });
     Ok(())
 }
@@ -585,9 +593,7 @@ fn helper_command(app: &tauri::AppHandle) -> CommandResult<tokio::process::Comma
     #[cfg(debug_assertions)]
     let directory = PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../helper"));
     #[cfg(not(debug_assertions))]
-    let directory = app
-        .path()
-        .resource_dir()
+    let directory = tools::resource_dir(app)
         .map_err(error)?
         .join("resources/helper");
     let script = directory.join("capture-media.mjs");
