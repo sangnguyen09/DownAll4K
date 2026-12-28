@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">DownAll4K app icon</title>
+  <desc id="desc">Stacked social video cards with a play symbol flowing into a download arrow.</desc>
+
+  <!-- The palette is sampled directly from the NTS brand logo. -->
+  <rect x="112" y="104" width="824" height="824" rx="210" fill="#333333"/>
+
+  <!-- Deep red application tile with transparent, OS-friendly outer corners. -->
+  <rect x="80" y="72" width="824" height="824" rx="210" fill="#990000" stroke="#333333" stroke-width="28"/>
+
+  <!-- A restrained white sheen adds depth without introducing another color. -->
+  <path d="M247 98h490c77 0 141 54 157 126H90C106 152 170 98 247 98Z" fill="#FFFFFF" opacity=".08"/>
+
+  <!-- Stacked video cards suggest many social sources feeding one downloader. -->
+  <rect x="210" y="218" width="520" height="354" rx="90" fill="#333333" opacity=".48"/>
+  <rect x="246" y="186" width="520" height="354" rx="90" fill="#FFCC00" stroke="#333333" stroke-width="26"/>
+  <rect x="282" y="238" width="520" height="354" rx="90" fill="#FFFFFF" stroke="#333333" stroke-width="28"/>
+
+  <!-- Play is kept large and geometric so it stays legible at taskbar sizes. -->
+  <path d="M427 327c0-23 25-37 45-25l154 90c20 12 20 41 0 53l-154 90c-20 12-45-3-45-26V327Z" fill="#333333"/>
+
+  <!-- The download arrow completes a single top-to-bottom media flow. -->
+  <path d="M452 508c0-15 12-27 27-27h66c15 0 27 12 27 27v139h66c25 0 37 30 20 48L532 821c-11 11-29 11-40 0L366 695c-18-18-5-48 20-48h66V508Z" fill="#FFCC00" stroke="#FFFFFF" stroke-width="20" stroke-linejoin="round"/>
+</svg>

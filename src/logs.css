@@ -1,0 +1,16 @@
+.job-actions .log-button { width: 48px; grid-auto-flow: column; gap: 0; }
+.log-chevron { width: 10px !important; margin-left: -5px; }
+.log-panel { margin-top: 14px; overflow: hidden; background: oklch(0.12 0.01 165); border: 1px solid oklch(1 0 0 / 12%); border-radius: 11px; }
+.log-header { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; color: oklch(0.94 0 0); background: oklch(0.17 0.01 165); border-bottom: 1px solid oklch(1 0 0 / 10%); }
+.log-header span { display: flex; align-items: center; gap: 7px; font-size: 10px; font-weight: 800; }
+.log-header svg { width: 14px; }
+.log-header small { color: oklch(0.68 0 0); font-size: 9px; }
+.log-console { height: 230px; overflow: auto; padding: 9px 0; font: 10px/1.55 Consolas, "Cascadia Code", monospace; }
+.log-empty { padding: 10px 13px; color: oklch(0.62 0 0); }
+.log-line { display: grid; grid-template-columns: 76px 46px minmax(0, 1fr); gap: 7px; padding: 3px 12px; color: oklch(0.78 0.02 165); }
+.log-line time { color: oklch(0.52 0 0); }
+.log-line b { color: var(--brand); font-size: 8px; text-transform: uppercase; }
+.log-line span { overflow-wrap: anywhere; white-space: pre-wrap; }
+.log-line.warn, .log-line.warn b { color: var(--warning); }
+.log-line.error { color: oklch(0.76 0.15 20); background: oklch(0.35 0.12 20 / 22%); }
+.log-line.error b { color: oklch(0.72 0.18 20); }
