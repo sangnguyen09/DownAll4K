@@ -24,7 +24,7 @@ use uuid::Uuid;
 
 pub struct AppState {
     pub db: Arc<Database>,
-    pub tools: Option<ToolPaths>,
+    tools: std::sync::RwLock<Option<ToolPaths>>,
     pub settings: RwLock<Settings>,
     semaphore: RwLock<Arc<Semaphore>>,
     controls: Mutex<HashMap<String, String>>,
@@ -35,10 +35,19 @@ impl AppState {
         let concurrency = settings.concurrency;
         Self {
             db,
-            tools,
+            tools: std::sync::RwLock::new(tools),
             settings: RwLock::new(settings),
             semaphore: RwLock::new(Arc::new(Semaphore::new(concurrency))),
             controls: Mutex::new(HashMap::new()),
+        }
+    }
+    pub fn tools(&self) -> Option<ToolPaths> {
+        self.tools.read().unwrap().clone()
+    }
+    /// Applies to work that starts from now on.
+    pub fn use_yt_dlp(&self, path: PathBuf) {
+        if let Some(tools) = self.tools.write().unwrap().as_mut() {
+            tools.yt_dlp = path;
         }
     }
     pub async fn replace_settings(&self, settings: Settings) {
@@ -170,8 +179,8 @@ async fn run_job(app: AppHandle, state: Arc<AppState>, mut job: Job) -> Result<(
             return Ok(());
         }
     };
-    let paths = match state.tools.as_ref() {
-        Some(v) => v.clone(),
+    let paths = match state.tools() {
+        Some(v) => v,
         None => {
             persist(
                 &state,

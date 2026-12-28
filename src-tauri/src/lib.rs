@@ -5,6 +5,7 @@ mod engine;
 mod models;
 mod public_error;
 mod security;
+mod tool_update;
 mod tools;
 mod update;
 
@@ -380,11 +381,10 @@ async fn inspect_source(
             )
         })?;
     let paths = state
-        .tools
-        .as_ref()
+        .tools()
         .ok_or_else(|| public_error::MEDIA_ANALYSIS_FAILED.to_string())?;
     tools::inspect_source(
-        paths,
+        &paths,
         &request.url,
         request.page.unwrap_or(1),
         request.page_size.unwrap_or(200).clamp(1, 200),
@@ -424,10 +424,9 @@ async fn inspect_media(
             )
         })?;
     let paths = state
-        .tools
-        .as_ref()
+        .tools()
         .ok_or_else(|| public_error::MEDIA_ANALYSIS_FAILED.to_string())?;
-    tools::inspect_media(paths, &url, &auth)
+    tools::inspect_media(&paths, &url, &auth)
         .await
         .map_err(|reason| {
             public_operation_error(
@@ -683,11 +682,10 @@ async fn test_cookie_source(
     state: State<'_, SharedState>,
 ) -> CommandResult<bool> {
     let paths = state
-        .tools
-        .as_ref()
+        .tools()
         .ok_or_else(|| "yt-dlp is not installed".to_string())?;
     let mut args = vec!["--simulate".to_string(), "--no-warnings".into()];
-    args.extend(tools::js_runtime_args(paths));
+    args.extend(tools::js_runtime_args(&paths));
     args.extend(tools::auth_args(&auth));
     args.push("https://www.youtube.com/watch?v=jNQXAC9IVRw".into());
     Ok(child_process::tokio_command(&paths.yt_dlp)
@@ -699,7 +697,7 @@ async fn test_cookie_source(
 }
 #[tauri::command]
 async fn get_tool_versions(state: State<'_, SharedState>) -> CommandResult<ToolVersions> {
-    Ok(tools::versions(state.tools.as_ref()).await)
+    Ok(tools::versions(state.tools().as_ref()).await)
 }
 fn prepare_download_directory(directory: &std::path::Path) -> std::io::Result<()> {
     std::fs::create_dir_all(directory)?;
@@ -721,6 +719,7 @@ fn defaults(downloads: &std::path::Path) -> Settings {
         concurrency: 3,
         duplicate_policy: "skip".into(),
         default_output_dir: downloads.join("DownAll4K").to_string_lossy().to_string(),
+        auto_update_tools: true,
     }
 }
 
@@ -752,6 +751,7 @@ pub fn run() {
             db.save_settings(&settings)?;
             let tools = tools::ToolPaths::discover(&app.handle()).ok();
             app.manage(Arc::new(AppState::new(db, tools, settings)));
+            tauri::async_runtime::spawn(tool_update::keep_current(app.handle().clone()));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -781,6 +781,7 @@ pub fn run() {
             test_cookie_source,
             capture_browser_media,
             get_tool_versions,
+            tool_update::update_yt_dlp,
             update::get_app_runtime_info,
             update::check_app_update,
             update::install_app_update
@@ -800,6 +801,13 @@ mod tests {
             PathBuf::from(defaults(downloads).default_output_dir),
             downloads.join("DownAll4K")
         );
+    }
+
+    #[test]
+    fn settings_from_older_versions_keep_their_values() {
+        let saved = r#"{"language":"en","concurrency":5,"duplicatePolicy":"allow","defaultOutputDir":"D:/Videos"}"#;
+        let settings: Settings = serde_json::from_str(saved).unwrap();
+        assert_eq!((settings.concurrency, settings.auto_update_tools), (5, true));
     }
 
     #[test]

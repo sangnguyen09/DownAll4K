@@ -544,26 +544,32 @@ pub fn quality_sort(options: &DownloadOptions) -> Option<String> {
         .map(|size| format!("res:{size}"))
 }
 
-async fn version(path: &Path) -> Option<String> {
+pub(crate) async fn version(path: &Path) -> Option<String> {
+    reported_version(path, "--version").await
+}
+
+/// FFmpeg and FFprobe only know `-version`, and answer with a whole sentence.
+async fn reported_version(path: &Path, argument: &str) -> Option<String> {
     let output = crate::child_process::tokio_command(path)
-        .arg("--version")
+        .arg(argument)
         .output()
         .await
         .ok()?;
-    Some(
-        String::from_utf8_lossy(&output.stdout)
-            .lines()
-            .next()?
-            .trim()
-            .to_string(),
-    )
+    version_in(&String::from_utf8_lossy(&output.stdout))
 }
+
+fn version_in(answer: &str) -> Option<String> {
+    let line = answer.lines().next()?;
+    let version = line.split_once(" version ").map_or(line, |(_, rest)| rest);
+    version.split_whitespace().next().map(str::to_string)
+}
+
 pub async fn versions(paths: Option<&ToolPaths>) -> ToolVersions {
     match paths {
         Some(p) => ToolVersions {
             yt_dlp: version(&p.yt_dlp).await,
-            ffmpeg: version(&p.ffmpeg).await,
-            ffprobe: version(&p.ffprobe).await,
+            ffmpeg: reported_version(&p.ffmpeg, "-version").await,
+            ffprobe: reported_version(&p.ffprobe, "-version").await,
         },
         None => ToolVersions {
             yt_dlp: None,
@@ -576,6 +582,18 @@ pub async fn versions(paths: Option<&ToolPaths>) -> ToolVersions {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reads_versions_from_each_tool() {
+        let ffmpeg =
+            "ffmpeg version 6.1.1-essentials_build Copyright (c) 2000-2023\nbuilt with gcc";
+        assert_eq!(
+            version_in(ffmpeg).as_deref(),
+            Some("6.1.1-essentials_build")
+        );
+        assert_eq!(version_in("2026.12.12\r\n").as_deref(), Some("2026.12.12"));
+        assert_eq!(version_in(""), None);
+    }
 
     /// An installed app starts the helper from a resolved path, with the Node.js it ships.
     #[test]

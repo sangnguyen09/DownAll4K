@@ -193,6 +193,13 @@ pub struct Settings {
     pub concurrency: usize,
     pub duplicate_policy: String,
     pub default_output_dir: String,
+    /// Settings saved by 0.1.1 and earlier do not have this field.
+    #[serde(default = "enabled")]
+    pub auto_update_tools: bool,
+}
+
+fn enabled() -> bool {
+    true
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

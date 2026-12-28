@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
-import { CheckCircle2, FolderOpen, LoaderCircle } from "lucide-react";
+import { CheckCircle2, FolderOpen, LoaderCircle, RefreshCcw } from "lucide-react";
 import { api } from "../lib/api";
 import { publicErrorMessage } from "../lib/publicErrors";
 import type { Settings, ToolVersions } from "../types";
@@ -12,6 +12,7 @@ export function SettingsView({ t, value, onSaved }: Props) {
   const [versions, setVersions] = useState<ToolVersions>({});
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [updating, setUpdating] = useState(false);
   useEffect(() => { api.versions().then(setVersions).catch((reason) => setMessage(publicErrorMessage(reason, settings.language))); }, []);
 
   async function save() {
@@ -23,6 +24,17 @@ export function SettingsView({ t, value, onSaved }: Props) {
     } catch (reason) {
       setMessage(publicErrorMessage(reason, settings.language, "settings"));
     } finally { setBusy(false); }
+  }
+
+  async function updateYtDlp() {
+    setUpdating(true); setMessage("");
+    try {
+      const version = await api.updateYtDlp();
+      if (version) setVersions((current) => ({ ...current, ytDlp: version }));
+      setMessage(version ? `${t.ytDlpUpdated} ${version}.` : t.ytDlpCurrent);
+    } catch (reason) {
+      setMessage(publicErrorMessage(reason, settings.language));
+    } finally { setUpdating(false); }
   }
 
   async function chooseOutputDirectory() {
@@ -48,8 +60,9 @@ export function SettingsView({ t, value, onSaved }: Props) {
       </div>
     </section>
     <section className="card tools-card">
-      <div className="section-title"><div><span className="eyebrow">RUNTIME</span><h2>{t.tools}</h2></div></div>
+      <div className="section-title"><div><span className="eyebrow">RUNTIME</span><h2>{t.tools}</h2></div><button className="ghost icon-text" onClick={updateYtDlp} disabled={updating}>{updating ? <LoaderCircle className="spin" /> : <RefreshCcw />}{t.updateYtDlp}</button></div>
       {Object.entries({ "yt-dlp": versions.ytDlp, ffmpeg: versions.ffmpeg, ffprobe: versions.ffprobe }).map(([name, version]) => <div className="tool-row" key={name}><div><strong>{name}</strong><span>{version || t.missing}</span></div>{version && <CheckCircle2 />}</div>)}
+      <label className="check tools-auto"><input type="checkbox" checked={settings.autoUpdateTools} onChange={(event) => setSettings({ ...settings, autoUpdateTools: event.target.checked })} /><span>{t.autoUpdateTools}<small>{t.autoUpdateToolsHint}</small></span></label>
     </section>
     <div className="settings-footer">{message && <span>{message}</span>}<button className="primary large" onClick={save} disabled={busy}>{busy ? <LoaderCircle className="spin" /> : null}{t.save}</button></div>
   </div>;

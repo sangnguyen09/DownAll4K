@@ -215,6 +215,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--brand); backgrou
 .tool-row strong { color: var(--foreground); font-size: 11px; }
 .tool-row span { margin-top: 3px; color: var(--muted-foreground); font-size: 9px; }
 .tool-row svg { color: var(--success); }
+.tools-auto { margin-top: 12px; }
+.tools-auto small { display: block; margin-top: 3px; color: var(--muted-foreground); font-size: 10px; font-weight: 400; }
 .settings-footer { display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
 
 .spin { animation: spin 1s linear infinite; }
@@ -382,8 +384,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--brand); backgrou
 .preset-toolbar label > span { display: block; margin-bottom: 5px; color: var(--muted-foreground); font-size: 8px; font-weight: 700; text-transform: uppercase; }
 .preset-toolbar select, .preset-toolbar input { width: 100%; min-height: 34px; }
 .preset-toolbar button { min-height: 34px; }
-.preset-toolbar .icon-text { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.preset-toolbar button svg { width: 13px; }
+.preset-toolbar .icon-text, .tools-card .icon-text { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.preset-toolbar button svg, .tools-card .icon-text svg { width: 13px; }
 .preset-toolbar .danger-icon { color: var(--error); }
 .preset-error { grid-column: 1 / -1; color: var(--error); font-size: 9px; }
 .options-columns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; margin-top: 16px; }

@@ -9,6 +9,7 @@ pub const BROWSER_NOT_FOUND: &str = "APP_BROWSER_NOT_FOUND";
 pub const BROWSER_OPEN: &str = "APP_BROWSER_OPEN";
 pub const BROWSER_FAILED: &str = "APP_BROWSER_FAILED";
 pub const SITE_REFUSED: &str = "APP_SITE_REFUSED";
+pub const TOOL_UPDATE_FAILED: &str = "APP_TOOL_UPDATE_FAILED";
 
 static URL_PATTERN: Lazy<Regex> =
     Lazy::new(|| Regex::new(r#"(?i)\bhttps?://[^\s\"']+"#).expect("valid URL pattern"));

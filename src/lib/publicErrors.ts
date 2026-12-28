@@ -21,6 +21,7 @@ const messages = {
     presetFailed: "Không thể lưu thiết lập tải xuống. Hãy thử lại.",
     settingsFailed: "Không thể lưu cài đặt. Hãy thử lại.",
     externalFailed: "Không thể mở liên kết. Hãy thử lại.",
+    toolUpdateFailed: "Chưa cập nhật được yt-dlp. Ứng dụng vẫn dùng bản hiện tại. Hãy kiểm tra mạng và phần mềm diệt virus rồi thử lại.",
     detailsHidden: "Chi tiết kỹ thuật đã được ẩn để bảo vệ thông tin đăng nhập.",
     generic: "Không thể thực hiện thao tác. Hãy thử lại.",
   },
@@ -36,6 +37,7 @@ const messages = {
     presetFailed: "Download settings could not be saved. Try again.",
     settingsFailed: "Settings could not be saved. Try again.",
     externalFailed: "The link could not be opened. Try again.",
+    toolUpdateFailed: "yt-dlp could not be updated. The app keeps using the current version. Check your network and antivirus, then try again.",
     detailsHidden: "Technical details were hidden to protect sign-in information.",
     generic: "The operation could not be completed. Try again.",
   },
@@ -59,6 +61,7 @@ export function publicErrorMessage(
   if (value.includes("APP_BROWSER_NOT_FOUND")) return t.browserMissing;
   if (value.includes("APP_BROWSER_OPEN")) return t.browserOpen;
   if (value.includes("APP_SITE_REFUSED")) return t.siteRefused;
+  if (value.includes("APP_TOOL_UPDATE_FAILED")) return t.toolUpdateFailed;
   if (value.includes("APP_BROWSER_RELOGIN_REQUIRED")) return t.browserRelogin;
   if (["browser", "source", "capture", "job"].includes(context) && looksLikeBrowserAuthError(value)) {
     return t.browserRelogin;
