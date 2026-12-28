@@ -38,7 +38,8 @@ async function run(urls, responses, redirects = {}) {
   const cookieStore = join(profile, "cookies.txt");
   const items = await capture({ urls, profile, cookieStore, clock, launch: async (_, options) => { launches.push(options.headless); return context; } });
   const cookies = await readFile(cookieStore, "utf8");
-  await rm(profile, { recursive: true });
+  // Windows can keep a just-closed file for a moment longer.
+  await rm(profile, { recursive: true, maxRetries: 10, retryDelay: 50 });
   return { items, visited, cookies, launches, elapsed: clock.time };
 }
 
